@@ -37,6 +37,14 @@ chmod +x "$desktop"/aevonyr-*.desktop
 if command -v plasma-apply-wallpaperimage >/dev/null; then
  plasma-apply-wallpaperimage /usr/share/aevonyr/wallpaper.svg || true
 fi
+if command -v plasma-apply-colorscheme >/dev/null; then
+ plasma-apply-colorscheme BreezeDark || true
+fi
+if command -v kwriteconfig6 >/dev/null; then
+ kwriteconfig6 --file kdeglobals --group General --key AccentColor "120,105,240"
+elif command -v kwriteconfig5 >/dev/null; then
+ kwriteconfig5 --file kdeglobals --group General --key AccentColor "120,105,240"
+fi
 touch "$marker"
 EOF
 chmod 755 "$root/usr/local/bin/aevonyr-first-login"
