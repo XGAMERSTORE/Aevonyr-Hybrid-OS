@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/build.yml'
       - 'overlay.sh'
+      - 'compatibility/**'
 permissions:
   contents: read
 jobs:
@@ -32,7 +33,8 @@ jobs:
           mkdir -p stage4/99-aevonyr
           printf '%s\n' libinput-tools bluez kde-plasma-desktop sddm xserver-xorg-input-libinput > stage4/99-aevonyr/00-packages
           cp ../overlay.sh stage4/99-aevonyr/overlay.sh
-          printf '%s\n' '#!/bin/bash' 'set -eu' 'bash ./overlay.sh "$ROOTFS_DIR"' > stage4/99-aevonyr/01-run.sh
+          cp ../compatibility/install.sh stage4/99-aevonyr/compat-install.sh
+          printf '%s\n' '#!/bin/bash' 'set -eu' 'bash ./overlay.sh "$ROOTFS_DIR"' 'install -m 755 ./compat-install.sh "$ROOTFS_DIR/usr/local/bin/aevonyr-compat-install"' > stage4/99-aevonyr/01-run.sh
           chmod +x stage4/99-aevonyr/01-run.sh
       - name: Build image
         run: cd pi-gen && sudo ./build-docker.sh
