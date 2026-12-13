@@ -1,0 +1,37 @@
+name: Build ARM64 image
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch official builder
+        run: git clone --depth 1 --branch arm64 https://github.com/RPi-Distro/pi-gen.git
+      - name: Configure image
+        run: |
+          cd pi-gen
+          cat > config <<'EOF'
+          IMG_NAME='Aevonyr-Hybrid-Pi4-arm64'
+          TARGET_HOSTNAME='aevonyr'
+          LOCALE_DEFAULT='cs_CZ.UTF-8'
+          KEYBOARD_KEYMAP='cz'
+          WPA_COUNTRY='CZ'
+          DEPLOY_COMPRESSION='xz'
+          STAGE_LIST='stage0 stage1 stage2 stage3 stage4'
+          ENABLE_SSH=0
+          EOF
+          touch stage2/SKIP_IMAGES
+          mkdir -p stage4/99-aevonyr
+          printf '%s\n' libinput-tools bluez > stage4/99-aevonyr/00-packages
+      - name: Build image
+        run: cd pi-gen && sudo ./build-docker.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Aevonyr-Pi4-arm64
+          path: pi-gen/deploy/*.img.xz
+          if-no-files-found: error
+          compression-level: 0
