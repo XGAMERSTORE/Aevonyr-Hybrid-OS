@@ -1,6 +1,10 @@
 name: Build ARM64 image
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build.yml'
+      - 'overlay.sh'
 permissions:
   contents: read
 jobs:
@@ -26,7 +30,10 @@ jobs:
           EOF
           touch stage2/SKIP_IMAGES
           mkdir -p stage4/99-aevonyr
-          printf '%s\n' libinput-tools bluez > stage4/99-aevonyr/00-packages
+          printf '%s\n' libinput-tools bluez kde-plasma-desktop sddm xserver-xorg-input-libinput > stage4/99-aevonyr/00-packages
+          cp ../overlay.sh stage4/99-aevonyr/overlay.sh
+          printf '%s\n' '#!/bin/bash' 'set -eu' 'bash ./overlay.sh "$ROOTFS_DIR"' > stage4/99-aevonyr/01-run.sh
+          chmod +x stage4/99-aevonyr/01-run.sh
       - name: Build image
         run: cd pi-gen && sudo ./build-docker.sh
       - uses: actions/upload-artifact@v4
