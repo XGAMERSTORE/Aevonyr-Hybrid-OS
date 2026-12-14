@@ -54,3 +54,37 @@ Type=Application
 Name=Aevonyr setup
 Exec=/usr/local/bin/aevonyr-first-login
 EOF
+
+install -d "$root/etc/sddm.conf.d" "$root/etc/skel/.config" "$root/usr/share/plasma/look-and-feel/org.aevonyr.desktop/contents/layouts"
+cat > "$root/etc/sddm.conf.d/90-aevonyr.conf" <<'EOF'
+[Theme]
+Current=breeze
+[Autologin]
+Session=plasma.desktop
+EOF
+cat > "$root/etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc" <<'EOF'
+[Containments][1]
+plugin=org.kde.plasma.folder
+wallpaperplugin=org.kde.image
+[Containments][1][Wallpaper][org.kde.image][General]
+Image=file:///usr/share/aevonyr/wallpaper.svg
+EOF
+cat > "$root/usr/local/bin/aevonyr-spi-display" <<'EOF'
+#!/bin/bash
+set -eu
+cfg=/boot/firmware/config.txt
+[ -f "$cfg" ] || cfg=/boot/config.txt
+case "${1:-}" in
+ enable)
+  test -f "$(dirname "$cfg")/overlays/waveshare35b-v2.dtbo" || { echo "Overlay unavailable"; exit 1; }
+  cp -n "$cfg" "$cfg.aevonyr-backup"
+  if ! grep -q '^# AEVONYR SPI BEGIN' "$cfg"; then
+   printf '\n[all]\n# AEVONYR SPI BEGIN\ndtparam=spi=on\ndtoverlay=waveshare35b-v2\n# AEVONYR SPI END\n' >> "$cfg"
+  fi
+  ;;
+ disable) sed -i '/^# AEVONYR SPI BEGIN$/,/^# AEVONYR SPI END$/d' "$cfg";;
+ *) echo "Use only for compatible Waveshare 3.5 B V2 GPIO displays: sudo aevonyr-spi-display enable|disable"; exit 2;;
+esac
+echo "Reboot required."
+EOF
+chmod 755 "$root/usr/local/bin/aevonyr-spi-display"
