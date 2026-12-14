@@ -88,3 +88,51 @@ esac
 echo "Reboot required."
 EOF
 chmod 755 "$root/usr/local/bin/aevonyr-spi-display"
+
+install -d "$root/usr/share/aevonyr" "$root/etc/xdg" "$root/usr/share/applications"
+cat > "$root/usr/share/aevonyr/wallpaper.svg" <<'EOF'
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#10152f"/><stop offset="1" stop-color="#532a89"/></linearGradient><linearGradient id="w"><stop stop-color="#35b7ff"/><stop offset="1" stop-color="#c250ff"/></linearGradient></defs><rect width="1920" height="1080" fill="url(#bg)"/><path d="M-100 850 Q450 100 960 680 T2020 180" fill="none" stroke="url(#w)" stroke-width="150" opacity=".22"/><path d="M-100 880 Q450 130 960 710 T2020 210" fill="none" stroke="url(#w)" stroke-width="4"/><path d="M960 310 L1060 490 960 445 860 490Z" fill="url(#w)"/><text x="960" y="580" text-anchor="middle" fill="white" font-family="sans-serif" font-size="80" letter-spacing="18">AEVONYR</text><text x="960" y="635" text-anchor="middle" fill="#c5b8ff" font-family="sans-serif" font-size="26" letter-spacing="12">HYBRID OS</text></svg>
+EOF
+cat > "$root/usr/local/bin/aevonyr-center" <<'EOF'
+#!/usr/bin/python3
+import tkinter as tk
+import subprocess
+from tkinter import filedialog
+r=tk.Tk()
+r.title("Aevonyr Centrum")
+r.geometry("680x460")
+r.configure(bg="#151b38")
+def launch(args):
+    try: subprocess.Popen(args)
+    except OSError as e: status.config(text=str(e))
+def choose(kind):
+    p=filedialog.askopenfilename(filetypes=[("Aplikace",kind),("Vše","*")])
+    if p: launch(["xdg-open",p])
+tk.Label(r,text="Vítej v Aevonyr",font=("Sans",24,"bold"),bg="#151b38",fg="white").pack(pady=(22,4))
+tk.Label(r,text="Tři platformy. Jeden systém.",bg="#151b38",fg="#c5b8ff").pack()
+tiles=tk.Frame(r,bg="#151b38");tiles.pack(fill="x",padx=16,pady=18)
+for name,ext,color in [("Windows","*.exe *.msi","#2257b8"),("Android","*.apk","#187b59"),("Linux","*.deb","#643ab1")]:
+    tk.Button(tiles,text=name+"\n"+ext,command=lambda e=ext:choose(e),bg=color,fg="white",relief="flat",height=3).pack(side="left",expand=True,fill="x",padx=4)
+grid=tk.Frame(r,bg="#151b38");grid.pack(fill="both",expand=True,padx=16)
+for i,(name,args) in enumerate([("Soubory",["dolphin"]),("Steam",["xdg-open","https://store.steampowered.com"]),("Epic / Heroic",["flatpak","run","com.heroicgameslauncher.hgl"]),("Google Play",["waydroid","app","launch","com.android.vending"]),("Prohlížeč",["xdg-open","https://www.google.com"]),("Nastavení",["systemsettings"])]):
+    tk.Button(grid,text=name,command=lambda a=args:launch(a),bg="#273154",fg="white",relief="flat",height=2).grid(row=i//2,column=i%2,sticky="ew",padx=4,pady=4)
+grid.columnconfigure(0,weight=1);grid.columnconfigure(1,weight=1)
+status=tk.Label(r,text="",bg="#151b38",fg="white",wraplength=620);status.pack()
+r.mainloop()
+EOF
+chmod 755 "$root/usr/local/bin/aevonyr-center"
+cat > "$root/usr/share/applications/aevonyr-center.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Aevonyr Centrum
+Exec=/usr/local/bin/aevonyr-center
+Icon=applications-other
+Categories=Utility;
+EOF
+cat > "$root/usr/local/bin/aevonyr-panel" <<'EOF'
+#!/bin/bash
+command -v qdbus6 >/dev/null && q=qdbus6 || q=qdbus
+"$q" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'var p=panels(); for(var i=0;i<p.length;i++){p[i].location="bottom";p[i].height=48;} if(p.length===0){var a=new Panel;a.location="bottom";a.height=48;a.addWidget("org.kde.plasma.kickoff");a.addWidget("org.kde.plasma.icontasks");a.addWidget("org.kde.plasma.systemtray");a.addWidget("org.kde.plasma.digitalclock");}' 
+EOF
+chmod 755 "$root/usr/local/bin/aevonyr-panel"
+sed -i '/touch "\$marker"/i /usr/local/bin/aevonyr-panel || true' "$root/usr/local/bin/aevonyr-first-login"
