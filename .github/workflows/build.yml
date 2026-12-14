@@ -31,7 +31,7 @@ jobs:
           EOF
           touch stage2/SKIP_IMAGES
           mkdir -p stage4/99-aevonyr
-          printf '%s\n' libinput-tools bluez kde-plasma-desktop sddm xserver-xorg-input-libinput vlc libreoffice dolphin plasma-discover flatpak git curl wget ca-certificates cmake build-essential python3 python3-tk plymouth plymouth-themes policykit-1 > stage4/99-aevonyr/00-packages
+          printf '%s\n' libinput-tools bluez kde-plasma-desktop sddm xserver-xorg-input-libinput vlc libreoffice dolphin plasma-discover flatpak git curl wget ca-certificates cmake build-essential python3 python3-tk plymouth plymouth-themes polkitd pkexec > stage4/99-aevonyr/00-packages
           cp ../compatibility/launchers.sh stage4/99-aevonyr/launchers.sh
           cp ../compatibility/preinstall.sh stage4/99-aevonyr/preinstall.sh
           cp ../overlay.sh stage4/99-aevonyr/overlay.sh
