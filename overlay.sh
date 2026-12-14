@@ -136,3 +136,36 @@ command -v qdbus6 >/dev/null && q=qdbus6 || q=qdbus
 EOF
 chmod 755 "$root/usr/local/bin/aevonyr-panel"
 sed -i '/touch "\$marker"/i /usr/local/bin/aevonyr-panel || true' "$root/usr/local/bin/aevonyr-first-login"
+
+theme="$root/usr/share/plymouth/themes/aevonyr"
+install -d "$theme" "$root/etc/plymouth"
+cat > "$theme/aevonyr.plymouth" <<'EOF'
+[Plymouth Theme]
+Name=Aevonyr Hybrid OS
+Description=Aevonyr startup and shutdown
+ModuleName=script
+[script]
+ImageDir=/usr/share/plymouth/themes/aevonyr
+ScriptFile=/usr/share/plymouth/themes/aevonyr/aevonyr.script
+EOF
+cat > "$theme/aevonyr.script" <<'EOF'
+Window.SetBackgroundTopColor(0.06,0.08,0.19);
+Window.SetBackgroundBottomColor(0.32,0.16,0.54);
+logo = Image.Text("AEVONYR",1,1,1);
+sprite = Sprite(logo);
+sprite.SetPosition(Window.GetWidth()/2-logo.GetWidth()/2,Window.GetHeight()/2-40,1);
+subtitle = Image.Text("HYBRID OS",0.78,0.72,1);
+sub = Sprite(subtitle);
+sub.SetPosition(Window.GetWidth()/2-subtitle.GetWidth()/2,Window.GetHeight()/2,1);
+fun message_callback(text) {
+  msg = Image.Text(text,1,1,1);
+  ms = Sprite(msg);
+  ms.SetPosition(Window.GetWidth()/2-msg.GetWidth()/2,Window.GetHeight()*0.8,2);
+}
+Plymouth.SetMessageFunction(message_callback);
+EOF
+cat > "$root/etc/plymouth/plymouthd.conf" <<'EOF'
+[Daemon]
+Theme=aevonyr
+ShowDelay=0
+EOF
