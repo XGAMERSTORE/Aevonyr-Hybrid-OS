@@ -31,12 +31,12 @@ jobs:
           EOF
           touch stage2/SKIP_IMAGES
           mkdir -p stage4/99-aevonyr
-          printf '%s\n' libinput-tools bluez kde-plasma-desktop sddm xserver-xorg-input-libinput vlc libreoffice dolphin plasma-discover flatpak git curl wget ca-certificates cmake build-essential python3 > stage4/99-aevonyr/00-packages
+          printf '%s\n' libinput-tools bluez kde-plasma-desktop sddm xserver-xorg-input-libinput vlc libreoffice dolphin plasma-discover flatpak git curl wget ca-certificates cmake build-essential python3 python3-tk > stage4/99-aevonyr/00-packages
           cp ../compatibility/launchers.sh stage4/99-aevonyr/launchers.sh
           cp ../compatibility/preinstall.sh stage4/99-aevonyr/preinstall.sh
           cp ../overlay.sh stage4/99-aevonyr/overlay.sh
           cp ../compatibility/install.sh stage4/99-aevonyr/compat-install.sh
-          printf '%s\n' '#!/bin/bash' 'set -eu' 'bash ./overlay.sh "$ROOTFS_DIR"' 'bash ./launchers.sh "$ROOTFS_DIR"' 'install -m 755 ./compat-install.sh "$ROOTFS_DIR/usr/local/bin/aevonyr-compat-install"' 'install -m 755 ./preinstall.sh "$ROOTFS_DIR/usr/local/bin/aevonyr-preinstall"' 'on_chroot <<EOF' '/usr/local/bin/aevonyr-preinstall' 'EOF' > stage4/99-aevonyr/01-run.sh
+          printf '%s\n' '#!/bin/bash' 'set -eu' 'bash ./overlay.sh "$ROOTFS_DIR"' 'bash ./launchers.sh "$ROOTFS_DIR"' 'install -m 755 ./compat-install.sh "$ROOTFS_DIR/usr/local/bin/aevonyr-compat-install"' 'install -m 755 ./preinstall.sh "$ROOTFS_DIR/usr/local/bin/aevonyr-preinstall"' 'on_chroot <<EOF' '/usr/local/bin/aevonyr-preinstall' 'systemctl disable lightdm.service || true' 'systemctl enable --force sddm.service' 'printf "%s\\n" /usr/bin/sddm > /etc/X11/default-display-manager' 'EOF' > stage4/99-aevonyr/01-run.sh
           chmod +x stage4/99-aevonyr/01-run.sh
       - name: Build image
         run: cd pi-gen && sudo ./build-docker.sh
