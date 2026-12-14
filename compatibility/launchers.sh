@@ -57,3 +57,32 @@ Exec=aevonyr-play
 Icon=system-software-install
 Terminal=false
 EOF
+
+install -d "$root/etc/xdg" "$root/usr/share/mime/packages"
+cat > "$root/usr/share/applications/aevonyr-deb.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Aevonyr DEB instalátor
+Exec=pkexec /usr/local/bin/aevonyr-deb %f
+MimeType=application/vnd.debian.binary-package;application/x-deb;
+Icon=system-software-install
+Terminal=true
+EOF
+cat > "$root/usr/local/bin/aevonyr-deb" <<'EOF'
+#!/bin/bash
+set -eu
+file=$(realpath -- "$1")
+exec apt-get install -y -- "$file"
+EOF
+chmod 755 "$root/usr/local/bin/aevonyr-deb"
+cat > "$root/etc/xdg/mimeapps.list" <<'EOF'
+[Default Applications]
+application/x-ms-dos-executable=aevonyr-exe.desktop;
+application/x-msdownload=aevonyr-exe.desktop;
+application/x-msi=aevonyr-exe.desktop;
+application/vnd.microsoft.portable-executable=aevonyr-exe.desktop;
+application/vnd.android.package-archive=aevonyr-apk.desktop;
+application/vnd.debian.binary-package=aevonyr-deb.desktop;
+application/x-deb=aevonyr-deb.desktop;
+EOF
+sed -i 's@application/x-msi;@application/x-msi;application/vnd.microsoft.portable-executable;@' "$root/usr/share/applications/aevonyr-exe.desktop"
