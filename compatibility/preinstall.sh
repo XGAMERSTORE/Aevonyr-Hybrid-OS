@@ -27,3 +27,29 @@ ExecStartPost=/usr/bin/systemctl restart waydroid-container
 WantedBy=multi-user.target
 EOF
 systemctl enable aevonyr-android-init.service
+
+# Steam Linux bootstrap; client updates on first launch.
+apt-get install -y libgl1-mesa-dri mesa-vulkan-drivers libgl1 libegl1 libx11-6 libxrandr2 libxi6 libxcursor1 libpulse0 libasound2t64 xz-utils
+install -d /opt/aevonyr/steam
+curl --fail --location --retry 3 https://repo.steampowered.com/steam/archive/stable/steam_latest.deb -o /tmp/aevonyr-steam.deb
+dpkg-deb -x /tmp/aevonyr-steam.deb /opt/aevonyr/steam
+rm -f /tmp/aevonyr-steam.deb
+cat > /usr/local/bin/aevonyr-steam <<'EOF'
+#!/bin/bash
+set -eu
+export BOX64_LOG=1
+export STEAM_RUNTIME=1
+export PATH="/usr/local/bin:$PATH"
+exec /opt/aevonyr/steam/usr/bin/steam "$@"
+EOF
+chmod 755 /usr/local/bin/aevonyr-steam
+cat > /usr/share/applications/aevonyr-Steam.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Steam
+Exec=aevonyr-steam
+Icon=steam
+Categories=Game;
+Terminal=true
+EOF
+sed -i 's@\["xdg-open","https://store.steampowered.com"\]@["aevonyr-steam"]@' /usr/local/bin/aevonyr-center
