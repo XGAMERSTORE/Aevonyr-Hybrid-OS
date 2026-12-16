@@ -169,3 +169,33 @@ cat > "$root/etc/plymouth/plymouthd.conf" <<'EOF'
 Theme=aevonyr
 ShowDelay=0
 EOF
+
+# Preserve the default Plasma layout; an incomplete containment prevents panel creation.
+rm -f "$root/etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc"
+install -d "$root/etc/X11/xorg.conf.d" "$root/etc/xdg/labwc"
+cat > "$root/etc/X11/xorg.conf.d/90-aevonyr-mouse.conf" <<'EOF'
+Section "InputClass"
+ Identifier "Aevonyr mouse"
+ MatchIsPointer "on"
+ Driver "libinput"
+ Option "AccelSpeed" "0.65"
+EndSection
+EOF
+cat > "$root/usr/local/bin/aevonyr-input" <<'EOF'
+#!/bin/bash
+q=$(command -v kwriteconfig6 || command -v kwriteconfig5) || exit 0
+for dev in /sys/class/input/event*; do
+ [ -r "$dev/device/id/vendor" ] || continue
+ name=$(cat "$dev/device/name" 2>/dev/null) || continue
+ udevadm info --query=property --name="/dev/input/${dev##*/}" | grep -q '^ID_INPUT_MOUSE=1$' || continue
+ vendor=$(cat "$dev/device/id/vendor")
+ product=$(cat "$dev/device/id/product")
+ "$q" --file kcminputrc --group Libinput --group "$((16#$vendor))" --group "$((16#$product))" --group "$name" --key PointerAcceleration 0.65
+done
+EOF
+chmod 755 "$root/usr/local/bin/aevonyr-input"
+sed -i '/touch "\$marker"/i /usr/local/bin/aevonyr-input || true' "$root/usr/local/bin/aevonyr-first-login"
+for cmdline in "$root/boot/firmware/cmdline.txt" "$root/boot/cmdline.txt"; do
+ [ -f "$cmdline" ] || continue
+ grep -qw splash "$cmdline" || sed -i '1s/$/ quiet splash plymouth.ignore-serial-consoles/' "$cmdline"
+done
