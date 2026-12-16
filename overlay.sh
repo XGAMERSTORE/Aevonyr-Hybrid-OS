@@ -199,3 +199,8 @@ for cmdline in "$root/boot/firmware/cmdline.txt" "$root/boot/cmdline.txt"; do
  [ -f "$cmdline" ] || continue
  grep -qw splash "$cmdline" || sed -i '1s/$/ quiet splash plymouth.ignore-serial-consoles/' "$cmdline"
 done
+
+for cmdline in "$root/boot/firmware/cmdline.txt" "$root/boot/cmdline.txt"; do
+ [ -f "$cmdline" ] || continue
+ sed -i -E '1s/(^| )usbhid\.mousepoll=[^ ]+//g;1s/$/ usbhid.mousepoll=0/' "$cmdline"
+done
