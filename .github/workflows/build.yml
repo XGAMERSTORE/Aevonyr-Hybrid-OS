@@ -20,7 +20,7 @@ jobs:
         run: |
           cd pi-gen
           cat > config <<'EOF'
-          IMG_NAME='Aevonyr-Hybrid-Pi4-arm64'
+          IMG_NAME='Aevonyr-Hybrid-1.0-FINAL-Pi4-arm64'
           TARGET_HOSTNAME='aevonyr'
           LOCALE_DEFAULT='cs_CZ.UTF-8'
           KEYBOARD_KEYMAP='cz'
@@ -37,12 +37,20 @@ jobs:
           cp ../overlay.sh stage4/99-aevonyr/overlay.sh
           cp ../compatibility/install.sh stage4/99-aevonyr/compat-install.sh
           printf '%s\n' '#!/bin/bash' 'set -eu' 'bash ./overlay.sh "$ROOTFS_DIR"' 'bash ./launchers.sh "$ROOTFS_DIR"' 'install -m 755 ./compat-install.sh "$ROOTFS_DIR/usr/local/bin/aevonyr-compat-install"' 'install -m 755 ./preinstall.sh "$ROOTFS_DIR/usr/local/bin/aevonyr-preinstall"' 'on_chroot <<EOF' '/usr/local/bin/aevonyr-preinstall' 'update-desktop-database /usr/share/applications' 'plymouth-set-default-theme aevonyr' 'update-initramfs -u -k all' 'test -f /usr/share/wayland-sessions/plasma.desktop' 'systemctl set-default graphical.target' 'systemctl disable lightdm.service || true' 'systemctl disable getty@tty1.service || true' 'rm -f /etc/systemd/system/getty@tty1.service.d/autologin.conf' 'systemctl enable --force sddm.service' 'test -x /usr/local/bin/aevonyr-exe' 'test -x /usr/local/bin/aevonyr-apk' 'test -x /usr/local/bin/aevonyr-deb' 'command -v box64' 'command -v waydroid' 'test -x /opt/aevonyr/wine/bin/wine64' 'printf "%s\\n" /usr/bin/sddm > /etc/X11/default-display-manager' 'EOF' > stage4/99-aevonyr/01-run.sh
-          chmod +x stage4/99-aevonyr/01-run.sh
+          cat > stage4/99-aevonyr/02-run.sh <<'EOF'
+          #!/bin/bash
+          set -eu
+          for cfg in "$ROOTFS_DIR/boot/firmware/cmdline.txt" "$ROOTFS_DIR/boot/cmdline.txt"; do
+            [ -f "$cfg" ] || continue
+            sed -i -E '1s/(^| )usbhid\\.mousepoll=[^ ]+//g;1s/$/ usbhid.mousepoll=0/' "$cfg"
+          done
+          EOF
+          chmod +x stage4/99-aevonyr/01-run.sh stage4/99-aevonyr/02-run.sh
       - name: Build image
         run: cd pi-gen && sudo ./build-docker.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: Aevonyr-Pi4-arm64
+          name: Aevonyr-Hybrid-1.0-FINAL-Pi4-arm64
           path: pi-gen/deploy/*.img.xz
           if-no-files-found: error
           compression-level: 0
