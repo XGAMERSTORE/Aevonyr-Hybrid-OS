@@ -21,13 +21,15 @@ EOF
 cat > "$root/usr/local/bin/aevonyr-exe" <<'EOF'
 #!/bin/bash
 set -e
-if ! command -v box64 >/dev/null || [ ! -x /opt/aevonyr/wine/bin/wine64 ]; then
+wine=/opt/aevonyr/wine/bin/wine64
+[ -x "$wine" ] || wine=/opt/aevonyr/wine/bin/wine
+if ! command -v box64 >/dev/null || [ ! -x "$wine" ]; then
  echo "Box64 and x86-64 Wine must be installed."
  exit 1
 fi
 case "$1" in
- *.msi|*.MSI) exec box64 /opt/aevonyr/wine/bin/wine64 msiexec /i "$1";;
- *) exec box64 /opt/aevonyr/wine/bin/wine64 "$1";;
+ *.msi|*.MSI) exec box64 "$wine" msiexec /i "$1";;
+ *) exec box64 "$wine" "$1";;
 esac
 EOF
 chmod 755 "$root/usr/local/bin/aevonyr-apk" "$root/usr/local/bin/aevonyr-play" "$root/usr/local/bin/aevonyr-exe"
